@@ -1,0 +1,323 @@
+﻿<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>zoey â€” Active Conversation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#3c0805",
+            "tertiary-fixed-dim": "#66d8d0",
+            "on-error": "#ffffff",
+            "background": "#fff8f7",
+            "error-container": "#ffdad6",
+            "tertiary": "#006762",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#75322b",
+            "primary": "#ac2c24",
+            "secondary-container": "#fda095",
+            "surface-variant": "#e9e0e0",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#00201e",
+            "surface-dim": "#e1d8d8",
+            "surface-bright": "#fff8f7",
+            "tertiary-container": "#00837d",
+            "on-tertiary": "#ffffff",
+            "outline-variant": "#e1bfba",
+            "primary-container": "#ce4439",
+            "secondary-fixed": "#ffdad5",
+            "on-tertiary-container": "#f3fffd",
+            "primary-fixed": "#ffdad5",
+            "primary-fixed-dim": "#ffb4aa",
+            "secondary": "#924941",
+            "inverse-surface": "#342f2f",
+            "on-primary-fixed-variant": "#8d1411",
+            "on-error-container": "#93000a",
+            "surface-container-highest": "#e9e0e0",
+            "inverse-on-surface": "#f8efee",
+            "on-surface-variant": "#59413e",
+            "error": "#ba1a1a",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#ffb4aa",
+            "surface-container-low": "#fbf2f1",
+            "on-surface": "#1e1b1b",
+            "surface-container": "#f5eceb",
+            "on-primary-container": "#fffbff",
+            "on-secondary-container": "#78352d",
+            "on-tertiary-fixed-variant": "#00504c",
+            "outline": "#8d706d",
+            "inverse-primary": "#ffb4aa",
+            "surface": "#fff8f7",
+            "on-background": "#1e1b1b",
+            "surface-tint": "#af2e26",
+            "on-primary-fixed": "#410001",
+            "tertiary-fixed": "#84f5ec",
+            "surface-container-high": "#efe6e6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Geist Sans", "Geist", "sans-serif"],
+            "label-lg": ["Geist Sans", "Geist", "sans-serif"],
+            "headline-md": ["Geist Sans", "Geist", "sans-serif"],
+            "headline-lg": ["Geist Pixel", "Geist", "sans-serif"],
+            "headline-sm": ["Geist Sans", "Geist", "sans-serif"],
+            "code": ["Geist Mono", "monospace"],
+            "body-sm": ["Geist Sans", "Geist", "sans-serif"],
+            "label-sm": ["Geist Sans", "Geist", "sans-serif"],
+            "label-md": ["Geist Sans", "Geist", "sans-serif"],
+            "wordmark": ["Geist Pixel", "Geist", "sans-serif"],
+            "headline-lg-mobile": ["Geist Pixel", "Geist", "sans-serif"],
+            "body-md": ["Geist Sans", "Geist", "sans-serif"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "code": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "wordmark": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "400" }],
+            "headline-lg-mobile": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased h-screen w-screen overflow-hidden flex">
+<!-- Left Sidebar -->
+<aside class="bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flex flex-col justify-between h-screen w-64 px-3 py-4 shrink-0">
+<div class="flex flex-col gap-5 overflow-hidden">
+<!-- Top Row: Wordmark + Collapse Icon -->
+<div class="flex items-center justify-between px-2">
+<a class="text-wordmark font-wordmark text-on-surface dark:text-inverse-on-surface tracking-tight font-bold" href="#">zoey</a>
+<button aria-label="Collapse sidebar" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">dock_to_left</span>
+</button>
+</div>
+<!-- Primary Navigation -->
+<nav class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">add</span>
+<span>New chat</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg bg-surface-container-low text-on-surface dark:text-inverse-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">chat_bubble_outline</span>
+<span>Chats</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">folder_open</span>
+<span>Projects</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">layers</span>
+<span>Artifacts</span>
+</a>
+</nav>
+<!-- Recents List -->
+<div class="flex flex-col gap-1 overflow-y-auto pr-1">
+<div class="px-3 py-1.5 text-label-sm font-label-sm text-on-surface-variant">Recents</div>
+<a class="px-3 py-2 rounded-lg text-body-md font-body-md bg-surface-container-low text-on-surface font-medium truncate transition-colors duration-150" href="#">
+          Async rate limiter in TypeScript
+        </a>
+<a class="px-3 py-2 rounded-lg text-body-md font-body-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface truncate transition-colors duration-150" href="#">
+          Q3 product roadmap summary
+        </a>
+<a class="px-3 py-2 rounded-lg text-body-md font-body-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface truncate transition-colors duration-150" href="#">
+          PostgreSQL indexing strategies
+        </a>
+<a class="px-3 py-2 rounded-lg text-body-md font-body-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface truncate transition-colors duration-150" href="#">
+          Minimalist landing page copy
+        </a>
+<a class="px-3 py-2 rounded-lg text-body-md font-body-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface truncate transition-colors duration-150" href="#">
+          Tailwind config token audit
+        </a>
+<a class="px-3 py-2 rounded-lg text-body-md font-body-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface truncate transition-colors duration-150" href="#">
+          Tokyo 5-day itinerary notes
+        </a>
+<a class="px-3 py-2 rounded-lg text-body-md font-body-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface truncate transition-colors duration-150" href="#">
+          Drafting investor update email
+        </a>
+<a class="px-3 py-2 rounded-lg text-body-md font-body-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface truncate transition-colors duration-150" href="#">
+          React 19 server actions pattern
+        </a>
+</div>
+</div>
+<!-- Bottom Profile Row -->
+<div class="pt-3 border-t border-outline-variant">
+<a class="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-surface-container-low transition-colors duration-150" href="#">
+<div class="w-8 h-8 rounded-full bg-surface-container text-on-surface flex items-center justify-center text-label-sm font-label-sm shrink-0">
+          SL
+        </div>
+<div class="flex flex-col min-w-0">
+<span class="text-label-lg font-label-lg text-on-surface truncate">Sam Lee</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant truncate">Free plan</span>
+</div>
+</a>
+</div>
+</aside>
+<!-- Main Area -->
+<main class="flex-1 flex flex-col h-screen bg-surface-container-lowest min-w-0">
+<!-- Top Bar -->
+<header class="h-16 px-8 border-b border-outline-variant dark:border-outline bg-surface-container-lowest dark:bg-inverse-surface flex items-center justify-between shrink-0">
+<h1 class="text-headline-sm font-headline-sm text-on-surface truncate">Async rate limiter in TypeScript</h1>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">ios_share</span>
+<span>Share</span>
+</button>
+</header>
+<!-- Scrollable Message Column -->
+<div class="flex-1 overflow-y-auto">
+<div class="max-w-[720px] mx-auto w-full px-6 py-8 flex flex-col gap-8">
+<!-- 1. User Message -->
+<div class="flex justify-end">
+<div class="bg-surface-container-lowest border border-outline-variant px-4 py-3 rounded-2xl max-w-[85%] text-body-lg font-body-lg text-on-surface">
+            Can you write a clean, zero-dependency token bucket rate limiter in TypeScript that supports async/await?
+          </div>
+</div>
+<!-- 2. AI Reply -->
+<div class="flex items-start gap-3">
+<div class="mt-1 shrink-0 text-primary">
+<span class="material-symbols-outlined">auto_awesome</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="text-body-lg font-body-lg text-on-surface leading-[1.7] mb-4">
+              Here is a lightweight, zero-dependency token bucket rate limiter in TypeScript. It refills tokens lazily based on elapsed time and queues callers when the bucket is empty.
+            </p>
+<!-- 3. White Code Block -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="flex items-center justify-between px-4 py-2.5 border-b border-outline-variant bg-surface-container-lowest">
+<span class="text-label-sm font-label-sm text-on-surface-variant">rate-limiter.ts</span>
+<button class="flex items-center gap-1.5 text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-150" onclick="copyCode(this)" type="button">
+<span class="material-symbols-outlined">content_copy</span>
+<span>Copy</span>
+</button>
+</div>
+<pre class="p-4 overflow-x-auto text-code font-code text-on-surface bg-surface-container-lowest"><code>export class RateLimiter {
+  private tokens: number;
+  private lastRefill: number;
+
+  constructor(
+    private readonly capacity: number,
+    private readonly refillPerSecond: number
+  ) {
+    this.tokens = capacity;
+    this.lastRefill = Date.now();
+  }
+
+  async acquire(): Promise&lt;void&gt; {
+    this.refill();
+    if (this.tokens &gt;= 1) {
+      this.tokens -= 1;
+      return;
+    }
+    const waitMs = ((1 - this.tokens) / this.refillPerSecond) * 1000;
+    await new Promise((resolve) =&gt; setTimeout(resolve, waitMs));
+    return this.acquire();
+  }
+
+  private refill(): void {
+    const now = Date.now();
+    const elapsed = (now - this.lastRefill) / 1000;
+    this.tokens = Math.min(this.capacity, this.tokens + elapsed * this.refillPerSecond);
+    this.lastRefill = now;
+  }
+}</code></pre>
+</div>
+<!-- 4. Action Row (12px below reply) -->
+<div class="mt-3 flex items-center gap-1">
+<button aria-label="Copy response" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">content_copy</span>
+</button>
+<button aria-label="Regenerate response" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">refresh</span>
+</button>
+<button aria-label="Thumbs up" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">thumb_up</span>
+</button>
+<button aria-label="Thumbs down" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">thumb_down</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 5. Streaming "Thinking..." Indicator -->
+<div class="flex items-center gap-2.5 pl-8">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="text-label-md font-label-md text-primary">Thinking...</span>
+</div>
+</div>
+</div>
+<!-- Docked Bottom Composer -->
+<div class="px-6 shrink-0">
+<div class="max-w-[720px] mx-auto w-full mt-4 mb-6 rounded-3xl bg-surface-container-lowest border border-outline-variant shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-3 flex flex-col gap-2">
+<textarea class="w-full resize-none border-0 bg-transparent px-2 py-1.5 text-body-lg font-body-lg text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none" placeholder="Reply to zoey..." rows="1"></textarea>
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-1.5">
+<button aria-label="Attach file" class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">add</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">tune</span>
+<span>Tools</span>
+</button>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span>zoey Sonnet</span>
+<span class="material-symbols-outlined">keyboard_arrow_down</span>
+</button>
+<button aria-label="Send message" class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-primary-container transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">arrow_upward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<script>
+    function copyCode(button) {
+      const code = button.closest('.rounded-xl').querySelector('code').innerText;
+      navigator.clipboard.writeText(code);
+      const label = button.querySelector('span:last-child');
+      const original = label.textContent;
+      label.textContent = 'Copied';
+      setTimeout(() => {
+        label.textContent = original;
+      }, 1500);
+    }
+  </script>
+</body></html>

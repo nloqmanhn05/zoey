@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("zoey-color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) { }
+  </script>
+  <title>zoey — AI Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300..500,0..1,0"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "@material/web/": "./node_modules/@material/web/",
+        "lit": "./node_modules/lit/index.js",
+        "lit/": "./node_modules/lit/",
+        "lit-html": "./node_modules/lit-html/lit-html.js",
+        "lit-html/": "./node_modules/lit-html/",
+        "lit-element": "./node_modules/lit-element/index.js",
+        "lit-element/": "./node_modules/lit-element/",
+        "@lit/reactive-element": "./node_modules/@lit/reactive-element/reactive-element.js",
+        "@lit/reactive-element/": "./node_modules/@lit/reactive-element/",
+        "tslib": "./node_modules/tslib/tslib.es6.js"
+      }
+    }
+  </script>
+  <script type="module">
+    import "@material/web/icon/icon.js";
+    import "@material/web/ripple/ripple.js";
+    import "@material/web/elevation/elevation.js";
+    import "@material/web/divider/divider.js";
+  </script>
+</head>
+
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand-row">
+          <button id="sidebar-toggle" class="logo-toggle-btn" type="button" aria-label="Collapse sidebar"
+            aria-expanded="true" title="Toggle sidebar">
+            <span class="brand-avatar-circle">
+              <img src="./zoey-avatar.jpg" alt="zoey" class="brand-avatar-img">
+            </span>
+            <span class="logo-toggle-icon" aria-hidden="true">
+              <span id="sidebar-toggle-icon" class="material-symbols-outlined">menu_open</span>
+            </span>
+          </button>
+        </div>
+
+        <nav class="primary-nav" aria-label="Main navigation">
+          <button class="nav-item is-active" type="button" data-view="landing">
+            <md-ripple></md-ripple>
+            <span class="material-symbols-outlined">edit_square</span>
+            <span class="nav-label">New</span>
+          </button>
+          <button class="nav-item" type="button" data-view="chats">
+            <md-ripple></md-ripple>
+            <span class="material-symbols-outlined">chat_bubble</span>
+            <span class="nav-label">Chats</span>
+          </button>
+          <button class="nav-item" type="button" data-view="projects">
+            <md-ripple></md-ripple>
+            <span class="material-symbols-outlined">folder</span>
+            <span class="nav-label">Programs</span>
+          </button>
+        </nav>
+
+        <div class="recents-section">
+          <div class="recents-heading">Recents</div>
+          <div id="recents-list" class="recents-list" role="list"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="profile-trigger" class="profile-btn" type="button" popovertarget="profile-popover">
+          <span class="avatar-badge" aria-hidden="true">Z</span>
+          <span class="profile-meta">
+            <span class="profile-name">Zoey</span>
+            <span class="profile-plan">Free plan</span>
+          </span>
+          <span class="material-symbols-outlined profile-chevron">expand_more</span>
+        </button>
+
+        <div id="profile-popover" popover="auto" class="popover-panel profile-popover">
+          <div class="popover-section-label">Appearance</div>
+          <div class="theme-segmented" role="group" aria-label="Color scheme">
+            <button type="button" class="theme-opt" data-theme-value="light dark">System</button>
+            <button type="button" class="theme-opt" data-theme-value="light">Light</button>
+            <button type="button" class="theme-opt" data-theme-value="dark">Dark</button>
+          </div>
+          <div class="popover-divider"></div>
+          <button id="reset-demo-btn" type="button" class="popover-action">
+            <span class="material-symbols-outlined">restart_alt</span>
+            <span>Reset session history</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header id="top-header" class="top-header">
+        <div class="header-left">
+          <h1 id="header-title" class="header-title" hidden></h1>
+        </div>
+      </header>
+
+      <!-- Landing View -->
+      <section id="view-landing" class="view-landing" aria-label="New chat">
+        <div class="landing-center">
+          <div class="landing-headline-row">
+            <div class="landing-hero-avatar">
+              <img src="./zoey-hero.jpg" alt="zoey" class="landing-hero-img">
+            </div>
+            <h1 class="landing-headline">What can I help you with today?</h1>
+          </div>
+
+          <!-- Composer Mount (Landing) -->
+          <div id="landing-composer-slot" class="composer-slot"></div>
+
+          <!-- 1x4 Bento Prompt Cards -->
+          <div class="bento-grid" role="group" aria-label="Prompt suggestions">
+            <button class="pill-btn bento-card" type="button"
+              data-prompt="I am in CS-AI and want to build chatbots with LLMs">
+              <md-ripple></md-ripple>
+              <span class="bento-title">AI Chatbots</span>
+              <span class="bento-sub">CS-AI • NLP &amp; LLMs</span>
+            </button>
+            <button class="pill-btn bento-card" type="button"
+              data-prompt="I study cyber securty and want to learn ethical hacking">
+              <md-ripple></md-ripple>
+              <span class="bento-title">Cyber Security</span>
+              <span class="bento-sub">CS-SEC • Pentesting</span>
+            </button>
+            <button class="pill-btn bento-card" type="button"
+              data-prompt="Software engineering student interested in mobile apps">
+              <md-ripple></md-ripple>
+              <span class="bento-title">Mobile Apps</span>
+              <span class="bento-sub">SE • Cross-platform</span>
+            </button>
+            <button class="pill-btn bento-card" type="button" data-prompt="What electives are suitable for my course?">
+              <md-ripple></md-ripple>
+              <span class="bento-title">Eligible List</span>
+              <span class="bento-sub">Check your course</span>
+            </button>
+          </div>
+        </div>
+
+        <footer class="landing-footer">
+          <p>zoey can make mistakes. Please double-check responses.</p>
+        </footer>
+      </section>
+
+      <!-- Active Conversation View -->
+      <section id="view-chat" class="view-chat" aria-label="Active conversation" hidden>
+        <div id="messages-scroll" class="messages-scroll">
+          <div id="messages-column" class="messages-column"></div>
+        </div>
+        <div class="docked-composer-wrap">
+          <div id="chat-composer-slot" class="composer-slot"></div>
+          <p class="docked-disclaimer">zoey can make mistakes. Please double-check responses.</p>
+        </div>
+      </section>
+
+      <!-- Chats Directory View -->
+      <section id="view-chats" class="view-directory" aria-label="All chats" hidden>
+        <div class="directory-inner">
+          <div class="directory-header">
+            <div>
+              <h2>Chats</h2>
+              <p class="directory-subtitle">Search and resume your recent conversations.</p>
+            </div>
+            <div class="directory-search-wrap">
+              <span class="material-symbols-outlined">search</span>
+              <label for="chats-search" class="sr-only">Search chats</label>
+              <input id="chats-search" type="search" class="directory-search" placeholder="Search conversations...">
+            </div>
+          </div>
+          <div id="chats-grid" class="directory-grid"></div>
+        </div>
+      </section>
+
+      <!-- Projects View -->
+      <section id="view-projects" class="view-directory" aria-label="Projects" hidden>
+        <div class="directory-inner">
+          <div class="directory-header">
+            <div>
+              <h2>Programs</h2>
+              <p class="directory-subtitle">Degree programs and strictly scoped elective catalogs.</p>
+            </div>
+          </div>
+          <div id="projects-grid" class="directory-grid"></div>
+        </div>
+      </section>
+
+      <!-- Artifacts View -->
+      <section id="view-artifacts" class="view-directory" aria-label="Artifacts" hidden>
+        <div class="directory-inner">
+          <div class="directory-header">
+            <div>
+              <h2>Recommendations</h2>
+              <p class="directory-subtitle">Ranked elective matches generated during this session.</p>
+            </div>
+          </div>
+          <div id="artifacts-grid" class="directory-grid"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Shared Reusable Composer Form -->
+  <template id="composer-template">
+    <form id="chat-form" class="composer-card">
+      <md-elevation></md-elevation>
+      <div id="composer-chips" class="composer-chips" hidden></div>
+      <label for="chat-input" class="sr-only">Message zoey</label>
+      <textarea id="chat-input" class="composer-textarea" placeholder="How can I help you today?" rows="1"></textarea>
+      <div class="composer-toolbar">
+        <div class="toolbar-left"></div>
+
+        <div class="toolbar-right">
+          <button id="send-btn" class="send-btn" type="submit" aria-label="Send message" disabled>
+            <span class="material-symbols-outlined">arrow_upward</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </template>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script defer src="./env.js"></script>
+  <script defer src="./data.js"></script>
+  <script defer src="./mlEngine.js"></script>
+  <script defer src="./genAiService.js"></script>
+  <script defer src="./m3Loading.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+
+</html>
