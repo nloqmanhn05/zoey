@@ -12,7 +12,7 @@ A student describes what they like ("I want to build chatbots", "I'm into hackin
 - **Gemini answers (optional).** With an API key, Gemini writes the reply from the eligible catalog. A hallucination guard removes any course code that is not an eligible elective.
 - **Offline fallback.** With no key, or if Gemini fails, the ML ranking answers directly.
 - **Small-talk cache.** Greetings, thanks and "who are you" are answered instantly without calling Gemini.
-- **Saved chats.** Chats are kept in `localStorage`. Starting a new chat does not delete the old one. You can reopen, search and delete chats one at a time.
+- **Saved chats.** Chats are kept in `localStorage`. Starting a new chat does not delete the old one. You can reopen and delete chats one at a time from the sidebar **Recents** list.
 - **PDF export.** "Export PDF" downloads the conversation as pretty-printed JSON text in a PDF.
 
 ## Quick start
@@ -45,11 +45,10 @@ The key is used in the browser, so anyone with DevTools can read it. Restrict it
 
 | Action | How |
 |---|---|
-| Start a new chat | **New** in the sidebar, or the logo. The old chat stays saved. |
-| Reopen a chat | Click it in **Recents** or on the **Chats** page. |
-| Search chats | **Chats** page search box (title, program and message text). |
-| Delete a chat | Trash icon on a Recents row or a Chats card. A confirm prompt appears. |
-| Export a chat | **Export PDF** in the chat header, or the PDF icon on a Chats card. |
+| Start a new chat | **New** in the sidebar, or the logo. The old chat stays saved. The **Chats** page (the live conversation screen) opens automatically. |
+| Reopen a chat | Click it in **Recents**. It opens on the **Chats** page. |
+| Delete a chat | Trash icon on a Recents row. A confirm prompt appears. |
+| Export a chat | **Export PDF** in the chat header. |
 
 The exported PDF contains the conversation as JSON:
 
@@ -289,3 +288,9 @@ flowchart LR
 - [docs/system-design.md](docs/system-design.md): full design, security notes and roadmap.
 - [docs/overview.md](docs/overview.md): one-page flow diagram.
 - [docs/loading.md](docs/loading.md): loading indicator notes.
+
+## Responsive behavior
+- The shell fills the whole window (`100dvh`). Chat and content columns keep a readable max width and stay centered.
+- Breakpoints: 720px (phones), 480px and 360px (small phones, foldables), and a short-height rule for landscape phones.
+- Above 720px the sidebar toggle expands or collapses the sidebar and pushes the content. The choice is saved.
+- At 720px or narrower the content uses the full screen and the sidebar is off-canvas. The menu button in the top bar opens it as an overlay with a backdrop, and the same button closes it. It also closes on backdrop tap, Escape, or picking a nav or Recents item. This state is not saved.

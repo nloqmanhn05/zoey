@@ -49,6 +49,7 @@
 
 <body>
   <div id="app-shell" class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
     <!-- Left Sidebar -->
     <aside id="sidebar" class="sidebar" aria-label="Sidebar">
       <div class="sidebar-top">
@@ -65,7 +66,7 @@
         </div>
 
         <nav class="primary-nav" aria-label="Main navigation">
-          <button class="nav-item is-active" type="button" data-view="landing">
+          <button class="nav-item is-active" type="button" data-view="new" aria-current="page">
             <md-ripple></md-ripple>
             <span class="material-symbols-outlined">edit_square</span>
             <span class="nav-label">New</span>
@@ -114,6 +115,10 @@
       <!-- Top Header -->
       <header id="top-header" class="top-header">
         <div class="header-left">
+          <button id="header-menu-btn" class="header-menu-btn" type="button" aria-label="Expand sidebar"
+            aria-expanded="false" aria-controls="sidebar">
+            <span id="header-menu-icon" class="material-symbols-outlined">menu</span>
+          </button>
           <h1 id="header-title" class="header-title" hidden></h1>
         </div>
         <div class="header-actions">
@@ -182,24 +187,6 @@
         </div>
       </section>
 
-      <!-- Chats Directory View -->
-      <section id="view-chats" class="view-directory" aria-label="All chats" hidden>
-        <div class="directory-inner">
-          <div class="directory-header">
-            <div>
-              <h2>Chats</h2>
-              <p class="directory-subtitle">Search and resume your recent conversations.</p>
-            </div>
-            <div class="directory-search-wrap">
-              <span class="material-symbols-outlined">search</span>
-              <label for="chats-search" class="sr-only">Search chats</label>
-              <input id="chats-search" type="search" class="directory-search" placeholder="Search conversations...">
-            </div>
-          </div>
-          <div id="chats-grid" class="directory-grid"></div>
-        </div>
-      </section>
-
       <!-- Projects View -->
       <section id="view-projects" class="view-directory" aria-label="Projects" hidden>
         <div class="directory-inner">
@@ -258,6 +245,7 @@
   <script defer src="./src/chatStore.js"></script>
   <script defer src="./src/smallTalkCache.js"></script>
   <script defer src="./src/m3Loading.js"></script>
+  <script defer src="./src/alertDialog.js"></script>
   <script defer src="./src/app.js"></script>
 </body>
 

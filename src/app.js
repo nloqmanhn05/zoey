@@ -326,6 +326,9 @@
   let messages = loadSessionHistory(sessionId);
   let studentProgram = loadStudentProgram(sessionId);
   let currentView = messages.length > 0 ? "chat" : "landing";
+  // True while the open conversation was reopened from Recents. Such a chat shows no nav indicator;
+  // only its Recents row is highlighted.
+  let viewingSavedChat = false;
   let selectedModel = "zoey Sonnet";
   let sidebarCollapsed = false;
   let attachedFiles = [];
@@ -397,7 +400,6 @@
   const views = {
     landing: document.getElementById("view-landing"),
     chat: document.getElementById("view-chat"),
-    chats: document.getElementById("view-chats"),
     projects: document.getElementById("view-projects"),
     artifacts: document.getElementById("view-artifacts")
   };
@@ -406,8 +408,6 @@
   const chatComposerSlot = document.getElementById("chat-composer-slot");
   const messagesScroll = document.getElementById("messages-scroll");
   const messagesColumn = document.getElementById("messages-column");
-  const chatsSearch = document.getElementById("chats-search");
-  const chatsGrid = document.getElementById("chats-grid");
   const projectsGrid = document.getElementById("projects-grid");
   const artifactsGrid = document.getElementById("artifacts-grid");
   const toastEl = document.getElementById("toast");
@@ -663,6 +663,7 @@
     studentProgram = null;
     attachedFiles = [];
     currentView = "landing";
+    viewingSavedChat = false;
     chatInput.value = "";
     updateProgramBadge();
     render();
@@ -675,6 +676,7 @@
       render();
       return;
     }
+    viewingSavedChat = true;
     if (id === sessionId && messages.length > 0) {
       currentView = "chat";
       render();
@@ -694,18 +696,23 @@
     render();
   }
 
-  function deleteChatById(id) {
+  async function deleteChatById(id) {
     const entry = chatStore?.listChats().find((c) => c.id === id);
     const label = entry?.title || "this chat";
-    if (!window.confirm(`Delete "${label}"? This cannot be undone.`)) return;
-    const wasInDirectory = currentView === "chats";
+    const shortLabel = label.length > 40 ? `${label.slice(0, 39)}…` : label;
+    const confirmed = window.ZoeyAlertDialog
+      ? await window.ZoeyAlertDialog.confirm({
+          title: `Delete "${shortLabel}"?`,
+          description: "This permanently removes this conversation from your chat history and cannot be undone.",
+          cancelLabel: "Cancel",
+          actionLabel: "Delete",
+          variant: "destructive"
+        })
+      : window.confirm(`Delete "${label}"? This cannot be undone.`);
+    if (!confirmed) return;
     chatStore?.deleteChat(id);
     if (id === sessionId) {
       resetSessionToNewChat();
-      if (wasInDirectory) {
-        currentView = "chats";
-        render();
-      }
     } else {
       render();
     }
@@ -713,7 +720,7 @@
   }
 
   // The PDF holds the conversation as pretty-printed JSON, in monospace text.
-  function exportChatPdf(id) {
+  async function exportChatPdf(id) {
     const jsonText = chatStore?.exportJsonText(id);
     if (!jsonText) {
       showToast("Nothing to export yet");
@@ -725,6 +732,19 @@
       return;
     }
     const entry = chatStore.listChats().find((c) => c.id === id);
+    if (window.ZoeyAlertDialog) {
+      const shortTitle = entry?.title
+        ? (entry.title.length > 36 ? `${entry.title.slice(0, 35)}…` : entry.title)
+        : "this conversation";
+      const confirmed = await window.ZoeyAlertDialog.confirm({
+        title: "Export conversation as PDF?",
+        description: `Downloads "${shortTitle}" as a formatted PDF file to your device.`,
+        cancelLabel: "Cancel",
+        actionLabel: "Export PDF",
+        variant: "default"
+      });
+      if (!confirmed) return;
+    }
     const doc = new JsPdf({ unit: "pt", format: "a4" });
     const margin = 40;
     const fontSize = 8.5;
@@ -746,11 +766,15 @@
   }
 
   function setView(viewName) {
-    if (viewName === "landing") {
+    if (viewName === "new") {
       resetSessionToNewChat();
       return;
     }
-    currentView = viewName;
+    if (viewName === "chats") {
+      currentView = messages.length > 0 ? "chat" : "landing";
+    } else {
+      currentView = viewName;
+    }
     render();
   }
 
@@ -765,7 +789,14 @@
     updateProgramBadge();
 
     document.querySelectorAll(".nav-item").forEach((btn) => {
-      const isActivePage = btn.dataset.view === currentView;
+      // Exactly one nav item is active: the one for the page being displayed.
+      // The new-chat screen ("landing") belongs to New; an open conversation belongs to Chats.
+      const activeNav = currentView === "landing"
+        ? "new"
+        : currentView === "chat"
+          ? (viewingSavedChat ? null : "chats")
+          : currentView;
+      const isActivePage = btn.dataset.view === activeNav;
       btn.classList.toggle("is-active", isActivePage);
       if (isActivePage) btn.setAttribute("aria-current", "page");
       else btn.removeAttribute("aria-current");
@@ -797,7 +828,6 @@
     } else {
       if (headerTitle) headerTitle.hidden = true;
       topHeader?.classList.add("has-divider");
-      if (currentView === "chats") renderChatsDirectory();
       if (currentView === "projects") renderProjectsDirectory();
       if (currentView === "artifacts") renderArtifactsDirectory();
     }
@@ -817,7 +847,8 @@
     recentsList.innerHTML = "";
     const chats = chatStore?.listChats() || [];
     chats.forEach((chat) => {
-      const isActiveChat = currentView === "chat" && chat.id === sessionId;
+      // A Recents row is the indicator only for a chat reopened from Recents; a new chat uses the Chats nav item.
+      const isActiveChat = currentView === "chat" && viewingSavedChat && chat.id === sessionId;
       const row = document.createElement("div");
       row.className = "recent-row";
       row.setAttribute("role", "listitem");
@@ -1272,60 +1303,6 @@
     });
   }
 
-  function renderChatsDirectory() {
-    const query = (chatsSearch.value || "").toLowerCase().trim();
-    chatsGrid.innerHTML = "";
-    const all = chatStore?.listChats() || [];
-    if (all.length === 0) {
-      chatsGrid.innerHTML = `<p class="directory-subtitle">No saved chats yet.</p>`;
-      return;
-    }
-    const chats = chatStoreApi.filterChats(all, query, chatStore);
-    if (chats.length === 0) {
-      chatsGrid.innerHTML = `<p class="directory-subtitle">No chats match your search.</p>`;
-      return;
-    }
-    chats.forEach((chat) => {
-      const msgs = chatStore.readMessages(chat.id);
-      const lastMsg = msgs[msgs.length - 1]?.text || "";
-      const when = chat.updatedAt ? new Date(chat.updatedAt).toLocaleDateString() : "";
-
-      const wrap = document.createElement("div");
-      wrap.className = "dir-card-wrap";
-
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "dir-card dir-card-chat";
-      card.innerHTML = `
-      <div class="dir-card-title">${escapeHtml(chat.title)}</div>
-      <div class="dir-card-desc">${escapeHtml(lastMsg)}</div>
-      <div class="dir-card-meta"><span>${escapeHtml(chat.program || "No program")} &middot; ${escapeHtml(when)}</span><span>${chat.messageCount} msgs</span></div>
-    `;
-      card.addEventListener("click", () => openChat(chat.id));
-
-      const actions = document.createElement("div");
-      actions.className = "dir-card-actions";
-      const exp = document.createElement("button");
-      exp.type = "button";
-      exp.className = "dir-card-action";
-      exp.title = "Export PDF";
-      exp.ariaLabel = `Export chat as PDF: ${chat.title}`;
-      exp.innerHTML = `<span class="material-symbols-outlined">picture_as_pdf</span>`;
-      exp.addEventListener("click", () => exportChatPdf(chat.id));
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "dir-card-action";
-      del.title = "Delete chat";
-      del.ariaLabel = `Delete chat: ${chat.title}`;
-      del.innerHTML = `<span class="material-symbols-outlined">delete</span>`;
-      del.addEventListener("click", () => deleteChatById(chat.id));
-      actions.append(exp, del);
-
-      wrap.append(card, actions);
-      chatsGrid.appendChild(wrap);
-    });
-  }
-
   function renderProjectsDirectory() {
     projectsGrid.innerHTML = "";
     programsData.forEach((prog) => {
@@ -1545,7 +1522,6 @@
     showToast("Workspace link copied");
   });
 
-  chatsSearch.addEventListener("input", renderChatsDirectory);
   window.addEventListener("resize", updateViewportBadge);
 
   function syncGenAiUi() {

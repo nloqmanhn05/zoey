@@ -245,14 +245,13 @@ stateDiagram-v2
     ProgramUnknown --> [*]: resetSessionToNewChat()
 ```
 
-On load, `getOrCreateSessionId` either reuses `demo_session_id` or creates one; `loadSessionHistory`/`loadStudentProgram` then read `chat_history_<id>`/`student_program_<id>` for that session, which is how "history restored" and "program set" states are reached without any new user input. `resetSessionToNewChat` (triggered by the "New" button and the brand logo) generates a fresh `demo_session_id` and resets in-memory `messages`/`studentProgram` to empty/null. The previous chat is **not** deleted: it stays in `zoey_chat_index_v1` and is listed in the sidebar "Recents" and the "Chats" directory. Only a session that never received a user message is cleaned up.
+On load, `getOrCreateSessionId` either reuses `demo_session_id` or creates one; `loadSessionHistory`/`loadStudentProgram` then read `chat_history_<id>`/`student_program_<id>` for that session, which is how "history restored" and "program set" states are reached without any new user input. `resetSessionToNewChat` (triggered by the "New" button and the brand logo) generates a fresh `demo_session_id` and resets in-memory `messages`/`studentProgram` to empty/null. The previous chat is **not** deleted: it stays in `zoey_chat_index_v1` and is listed in the sidebar "Recents". The sidebar highlights exactly one nav item, the one for the page being displayed: "New" on the new-chat screen, "Chats" on an open conversation (sending a first message or clicking a Recents chat switches to it automatically), and "Programs" on the programs page. Only a session that never received a user message is cleaned up.
 
 **Saved chats (`chatStore.js`, `window.ZoeyChatStore`):**
 - **Open**: `openChat(id)` stops any in-flight reply, points `demo_session_id` at that chat, and loads its `chat_history_<id>` and `student_program_<id>`.
-- **Delete**: each Recents row and Chats card has a delete button (with a confirm prompt). `deleteChat(id)` removes the chat's two keys and its index entry. There is no "delete all" action.
-- **Search**: the Chats directory search matches title, program and message text.
+- **Delete**: each Recents row has a delete button (with a confirm prompt). `deleteChat(id)` removes the chat's two keys and its index entry. There is no "delete all" action.
 - **Migration**: on load, an existing `chat_history_<id>` that is not in the index is added to it.
-- **Export**: "Export PDF" (chat header and Chats cards) downloads `zoey-chat-<title-slug>-<YYYYMMDD>.pdf` using jsPDF (`node_modules/jspdf`). The PDF text is the conversation as pretty-printed JSON in Courier, wrapped to the page width. Characters above U+00FF are written as `\uXXXX` escapes because the built-in Courier font is Latin-1 only.
+- **Export**: "Export PDF" (chat header) downloads `zoey-chat-<title-slug>-<YYYYMMDD>.pdf` using jsPDF (`node_modules/jspdf`). The PDF text is the conversation as pretty-printed JSON in Courier, wrapped to the page width. Characters above U+00FF are written as `\uXXXX` escapes because the built-in Courier font is Latin-1 only.
 
 Export JSON shape (`schemaVersion` 1):
 
