@@ -311,7 +311,7 @@
     "zoey think zoey know what is the best", // 4s-6s
     "connecting the dots for you...",       // 6s-8s
     "sprinkling a little magic dust...",    // 8s-10s
-    "tickling the neurons gently...",       // 10s-12s
+    "try to connect all neurons...",       // 10s-12s
     "polishing the sweetest answer...",     // 12s-14s
     "wrapping it with a tiny bow...",       // 14s-16s
     "tasting it for extra yumminess...",    // 16s-18s

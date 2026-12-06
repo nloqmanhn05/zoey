@@ -326,9 +326,6 @@
   let messages = loadSessionHistory(sessionId);
   let studentProgram = loadStudentProgram(sessionId);
   let currentView = messages.length > 0 ? "chat" : "landing";
-  // True while the open conversation was reopened from Recents. Such a chat shows no nav indicator;
-  // only its Recents row is highlighted.
-  let viewingSavedChat = false;
   let selectedModel = "zoey Sonnet";
   let sidebarCollapsed = false;
   let attachedFiles = [];
@@ -341,19 +338,19 @@
   let activeMinDelayResolve = null;
   let typewriterTimer = null;
 
-  const THINKING_TOTAL_MS = 20000;
-  const THINKING_STAGE_MS = 2000;
+  const THINKING_TOTAL_MS = 15000;
+  const THINKING_STAGE_MS = 1500;
   const THINKING_STAGES = [
-    "thinking...",                          // 0s-2s
-    "zoey is thinking...",                  // 2s-4s
-    "zoey think zoey know what is the best", // 4s-6s
-    "connecting the dots for you...",       // 6s-8s
-    "sprinkling a little magic dust...",    // 8s-10s
-    "tickling the neurons gently...",       // 10s-12s
-    "polishing the sweetest answer...",     // 12s-14s
-    "wrapping it with a tiny bow...",       // 14s-16s
-    "tasting it for extra yumminess...",    // 16s-18s
-    "almost ready, hang tight!"             // 18s-20s
+    "thinking...",                          // 0s-1.5s
+    "zoey is thinking...",                  // 1.5s-3s
+    "zoey think zoey know what is the best", // 3s-4.5s
+    "connecting the dots for you...",       // 4.5s-6s
+    "sprinkling a little magic dust...",    // 6s-7.5s
+    "try to connect all neurons...",       // 7.5s-9s
+    "polishing the sweetest answer...",     // 9s-10.5s
+    "wrapping it with a tiny bow...",       // 10.5s-12s
+    "tasting it for extra yumminess...",    // 12s-13.5s
+    "almost ready, hang tight!"             // 13.5s-15s
   ];
 
   function clearThinkingTimers() {
@@ -388,13 +385,6 @@
   const sidebarToggle = document.getElementById("sidebar-toggle");
   const sidebarToggleIcon = document.getElementById("sidebar-toggle-icon");
   const mobileSidebarOpen = document.getElementById("mobile-sidebar-open");
-  const headerMenuBtn = document.getElementById("header-menu-btn");
-  const headerMenuIcon = document.getElementById("header-menu-icon");
-  const sidebarBackdrop = document.getElementById("sidebar-backdrop");
-  const sidebarEl = document.getElementById("sidebar");
-  // Matches the 720px phone breakpoint in styles.css. Drawer state is not persisted.
-  const phoneMq = window.matchMedia("(max-width: 720px)");
-  let phoneSidebarOpen = false;
   const brandHome = document.getElementById("brand-home");
   const recentsList = document.getElementById("recents-list");
   const topHeader = document.getElementById("top-header");
@@ -670,7 +660,6 @@
     studentProgram = null;
     attachedFiles = [];
     currentView = "landing";
-    viewingSavedChat = false;
     chatInput.value = "";
     updateProgramBadge();
     render();
@@ -683,7 +672,6 @@
       render();
       return;
     }
-    viewingSavedChat = true;
     if (id === sessionId && messages.length > 0) {
       currentView = "chat";
       render();
@@ -709,12 +697,12 @@
     const shortLabel = label.length > 40 ? `${label.slice(0, 39)}…` : label;
     const confirmed = window.ZoeyAlertDialog
       ? await window.ZoeyAlertDialog.confirm({
-          title: `Delete "${shortLabel}"?`,
-          description: "This permanently removes this conversation from your chat history and cannot be undone.",
-          cancelLabel: "Cancel",
-          actionLabel: "Delete",
-          variant: "destructive"
-        })
+        title: `Delete "${shortLabel}"?`,
+        description: "This permanently removes this conversation from your chat history and cannot be undone.",
+        cancelLabel: "Cancel",
+        actionLabel: "Delete",
+        variant: "destructive"
+      })
       : window.confirm(`Delete "${label}"? This cannot be undone.`);
     if (!confirmed) return;
     chatStore?.deleteChat(id);
@@ -786,17 +774,7 @@
   }
 
   function render() {
-    // Phone (<=720px): the sidebar is an off-canvas drawer opened from the header menu button,
-    // so the desktop collapsed (rail) state does not apply there.
-    const phone = phoneMq.matches;
-    if (!phone) phoneSidebarOpen = false;
-    const drawerOpen = phone && phoneSidebarOpen;
-    appShell.classList.toggle("is-sidebar-collapsed", !phone && Boolean(sidebarCollapsed));
-    appShell.classList.toggle("is-sidebar-overlay", drawerOpen);
-    if (sidebarBackdrop) sidebarBackdrop.hidden = !drawerOpen;
-    headerMenuBtn?.setAttribute("aria-expanded", String(drawerOpen));
-    headerMenuBtn?.setAttribute("aria-label", drawerOpen ? "Close sidebar" : "Open sidebar");
-    if (headerMenuIcon) headerMenuIcon.textContent = drawerOpen ? "close" : "menu";
+    appShell.classList.toggle("is-sidebar-collapsed", Boolean(sidebarCollapsed));
     sidebarToggle?.setAttribute("aria-expanded", String(!sidebarCollapsed));
     sidebarToggle?.setAttribute("aria-label", sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar");
     if (sidebarToggleIcon) {
@@ -808,11 +786,7 @@
     document.querySelectorAll(".nav-item").forEach((btn) => {
       // Exactly one nav item is active: the one for the page being displayed.
       // The new-chat screen ("landing") belongs to New; an open conversation belongs to Chats.
-      const activeNav = currentView === "landing"
-        ? "new"
-        : currentView === "chat"
-          ? (viewingSavedChat ? null : "chats")
-          : currentView;
+      const activeNav = currentView === "landing" ? "new" : currentView === "chat" ? "chats" : currentView;
       const isActivePage = btn.dataset.view === activeNav;
       btn.classList.toggle("is-active", isActivePage);
       if (isActivePage) btn.setAttribute("aria-current", "page");
@@ -864,8 +838,7 @@
     recentsList.innerHTML = "";
     const chats = chatStore?.listChats() || [];
     chats.forEach((chat) => {
-      // A Recents row is the indicator only for a chat reopened from Recents; a new chat uses the Chats nav item.
-      const isActiveChat = currentView === "chat" && viewingSavedChat && chat.id === sessionId;
+      const isActiveChat = currentView === "chat" && chat.id === sessionId;
       const row = document.createElement("div");
       row.className = "recent-row";
       row.setAttribute("role", "listitem");
@@ -1465,26 +1438,6 @@
     savePrefs();
     render();
   });
-
-  function setPhoneSidebarOpen(open) {
-    if (phoneSidebarOpen === open) return;
-    phoneSidebarOpen = open;
-    render();
-  }
-
-  headerMenuBtn?.addEventListener("click", () => setPhoneSidebarOpen(!phoneSidebarOpen));
-  sidebarBackdrop?.addEventListener("click", () => setPhoneSidebarOpen(false));
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && phoneSidebarOpen) {
-      setPhoneSidebarOpen(false);
-      headerMenuBtn?.focus();
-    }
-  });
-  // Choosing a page or a chat in the drawer closes it.
-  sidebarEl?.addEventListener("click", (e) => {
-    if (phoneSidebarOpen && e.target.closest(".nav-item, .recent-item")) setPhoneSidebarOpen(false);
-  });
-  phoneMq.addEventListener("change", render);
 
   brandHome?.addEventListener("click", (e) => {
     e.preventDefault();
