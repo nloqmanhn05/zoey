@@ -1,0 +1,645 @@
+﻿[
+    {
+        "program":  "CS-AI",
+        "query":  "I want a computer that can recognise faces in photos",
+        "expectedCodes":  [
+                              "CSF4101"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "make my phone camera understand what it sees",
+        "expectedCodes":  [
+                              "CSF4101"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "apps that know what is inside a picture",
+        "expectedCodes":  [
+                              "CSF4101"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "self driving cars spotting people on the road",
+        "expectedCodes":  [
+                              "CSF4101",
+                              "CSF4103"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "detect if a photo is fake or edited",
+        "expectedCodes":  [
+                              "CSF4101"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "I want to build something like ChatGPT",
+        "expectedCodes":  [
+                              "CSF4102"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "a bot that can chat with customers",
+        "expectedCodes":  [
+                              "CSF4102"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "translate languages automatically",
+        "expectedCodes":  [
+                              "CSF4102"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "make Siri or Alexa smarter",
+        "expectedCodes":  [
+                              "CSF4102"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "computers that write essays and stories",
+        "expectedCodes":  [
+                              "CSF4102"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "build robots that think for themselves",
+        "expectedCodes":  [
+                              "CSF4103"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "drones that fly on their own",
+        "expectedCodes":  [
+                              "CSF4103"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "teach a robot to walk",
+        "expectedCodes":  [
+                              "CSF4103"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "game characters that learn to win by trying again and again",
+        "expectedCodes":  [
+                              "CSF4103",
+                              "CSF4104"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "teach computers to learn from examples",
+        "expectedCodes":  [
+                              "CSF4104"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "predict house prices",
+        "expectedCodes":  [
+                              "CSF4104",
+                              "CSF4105"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "how netflix recommends movies to me",
+        "expectedCodes":  [
+                              "CSF4104",
+                              "CSF4105"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "make the computer guess what happens next",
+        "expectedCodes":  [
+                              "CSF4104"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "spam filter that learns which emails are junk",
+        "expectedCodes":  [
+                              "CSF4104"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "I like maths and making predictions",
+        "expectedCodes":  [
+                              "CSF4104",
+                              "CSF4105"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "find patterns in big spreadsheets",
+        "expectedCodes":  [
+                              "CSF4105"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "make charts and graphs from numbers",
+        "expectedCodes":  [
+                              "CSF4105"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "understand customer shopping trends",
+        "expectedCodes":  [
+                              "CSF4105"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "work with excel and data",
+        "expectedCodes":  [
+                              "CSF4105"
+                          ]
+    },
+    {
+        "program":  "CS-AI",
+        "query":  "use statistics to answer business questions",
+        "expectedCodes":  [
+                              "CSF4105"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "my account got hacked and I want to know how",
+        "expectedCodes":  [
+                              "CSS4201",
+                              "CSS4202"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "break into systems legally to find weak spots",
+        "expectedCodes":  [
+                              "CSS4201"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "be a good hacker who helps companies",
+        "expectedCodes":  [
+                              "CSS4201"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "find bugs in websites and get paid",
+        "expectedCodes":  [
+                              "CSS4201"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "check if passwords are easy to guess",
+        "expectedCodes":  [
+                              "CSS4201"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "investigate who stole data from a company",
+        "expectedCodes":  [
+                              "CSS4202"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "be a cyber detective",
+        "expectedCodes":  [
+                              "CSS4202"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "recover deleted files as evidence for the police",
+        "expectedCodes":  [
+                              "CSS4202"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "figure out what happened after an attack",
+        "expectedCodes":  [
+                              "CSS4202"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "stop strangers getting into my wifi",
+        "expectedCodes":  [
+                              "CSS4203"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "protect a company network from attackers",
+        "expectedCodes":  [
+                              "CSS4203"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "build a firewall",
+        "expectedCodes":  [
+                              "CSS4203"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "keep cloud servers safe",
+        "expectedCodes":  [
+                              "CSS4203"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "watch internet traffic for anything suspicious",
+        "expectedCodes":  [
+                              "CSS4203"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "send secret messages nobody else can read",
+        "expectedCodes":  [
+                              "CSS4204"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "how whatsapp keeps chats private",
+        "expectedCodes":  [
+                              "CSS4204"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "codes and ciphers",
+        "expectedCodes":  [
+                              "CSS4204"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "how bitcoin and blockchain stay secure",
+        "expectedCodes":  [
+                              "CSS4204"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "lock files with a password so only I can open them",
+        "expectedCodes":  [
+                              "CSS4204"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "how computer viruses work",
+        "expectedCodes":  [
+                              "CSS4205"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "stop ransomware attacks",
+        "expectedCodes":  [
+                              "CSS4205"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "pull apart a virus to see what it does",
+        "expectedCodes":  [
+                              "CSS4205"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "track hacker groups and their tricks",
+        "expectedCodes":  [
+                              "CSS4205"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "fake emails that trick people",
+        "expectedCodes":  [
+                              "CSS4201",
+                              "CSS4205"
+                          ]
+    },
+    {
+        "program":  "CS-SEC",
+        "query":  "my laptop is acting weird maybe a virus",
+        "expectedCodes":  [
+                              "CSS4205",
+                              "CSS4202"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "put my app online so everyone can use it",
+        "expectedCodes":  [
+                              "SWE4301"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "make a website handle millions of visitors",
+        "expectedCodes":  [
+                              "SWE4301",
+                              "SWE4303"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "update my app automatically without breaking it",
+        "expectedCodes":  [
+                              "SWE4301"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "run apps on servers in the cloud",
+        "expectedCodes":  [
+                              "SWE4301"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "make apps for iphone and android",
+        "expectedCodes":  [
+                              "SWE4302"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "build an app like tiktok",
+        "expectedCodes":  [
+                              "SWE4302"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "design nice looking phone screens",
+        "expectedCodes":  [
+                              "SWE4302"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "publish my app on the play store",
+        "expectedCodes":  [
+                              "SWE4302"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "plan how a big system fits together",
+        "expectedCodes":  [
+                              "SWE4303"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "build the system behind online banking",
+        "expectedCodes":  [
+                              "SWE4303"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "connect different apps so they share data",
+        "expectedCodes":  [
+                              "SWE4303"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "organise code so a big team can work on it",
+        "expectedCodes":  [
+                              "SWE4303"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "make my own website",
+        "expectedCodes":  [
+                              "SWE4304"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "online shop for my small business",
+        "expectedCodes":  [
+                              "SWE4304"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "build pages with html and css",
+        "expectedCodes":  [
+                              "SWE4304"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "design a portfolio site",
+        "expectedCodes":  [
+                              "SWE4304"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "websites that look good on any browser",
+        "expectedCodes":  [
+                              "SWE4304"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "make my own video game",
+        "expectedCodes":  [
+                              "SWE4305"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "create games like minecraft",
+        "expectedCodes":  [
+                              "SWE4305"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "design levels and characters for a game",
+        "expectedCodes":  [
+                              "SWE4305"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "make 3d worlds people can explore",
+        "expectedCodes":  [
+                              "SWE4305"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "I love playing games and want to make one",
+        "expectedCodes":  [
+                              "SWE4305"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "unity or unreal engine",
+        "expectedCodes":  [
+                              "SWE4305"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "a booking app for my cafe",
+        "expectedCodes":  [
+                              "SWE4302",
+                              "SWE4304"
+                          ]
+    },
+    {
+        "program":  "SE",
+        "query":  "make a login page",
+        "expectedCodes":  [
+                              "SWE4304",
+                              "SWE4303"
+                          ]
+    },
+    {
+        "query":  "can a computer tell if someone is smiling",
+        "expectedCodes":  [
+                              "CSF4101"
+                          ],
+        "program":  "CS-AI"
+    },
+    {
+        "query":  "an assistant that answers my questions by voice",
+        "expectedCodes":  [
+                              "CSF4102"
+                          ],
+        "program":  "CS-AI"
+    },
+    {
+        "query":  "vacuum that cleans my house by itself",
+        "expectedCodes":  [
+                              "CSF4103"
+                          ],
+        "program":  "CS-AI"
+    },
+    {
+        "query":  "how does youtube know what video I want next",
+        "expectedCodes":  [
+                              "CSF4104"
+                          ],
+        "program":  "CS-AI"
+    },
+    {
+        "query":  "analysing sales numbers for a shop",
+        "expectedCodes":  [
+                              "CSF4105"
+                          ],
+        "program":  "CS-AI"
+    },
+    {
+        "query":  "someone logged into my facebook without me",
+        "expectedCodes":  [
+                              "CSS4201",
+                              "CSS4202"
+                          ],
+        "program":  "CS-SEC"
+    },
+    {
+        "query":  "finding out how a company got robbed online",
+        "expectedCodes":  [
+                              "CSS4202"
+                          ],
+        "program":  "CS-SEC"
+    },
+    {
+        "query":  "make sure strangers cannot use our office internet",
+        "expectedCodes":  [
+                              "CSS4203"
+                          ],
+        "program":  "CS-SEC"
+    },
+    {
+        "query":  "how do apps hide my messages from others",
+        "expectedCodes":  [
+                              "CSS4204"
+                          ],
+        "program":  "CS-SEC"
+    },
+    {
+        "query":  "my files got locked and they want money",
+        "expectedCodes":  [
+                              "CSS4205"
+                          ],
+        "program":  "CS-SEC"
+    },
+    {
+        "query":  "my app keeps crashing when many people use it",
+        "expectedCodes":  [
+                              "SWE4301",
+                              "SWE4303"
+                          ],
+        "program":  "SE"
+    },
+    {
+        "query":  "I want to make something like instagram on a phone",
+        "expectedCodes":  [
+                              "SWE4302"
+                          ],
+        "program":  "SE"
+    },
+    {
+        "query":  "how are big hospital systems organised",
+        "expectedCodes":  [
+                              "SWE4303"
+                          ],
+        "program":  "SE"
+    },
+    {
+        "query":  "a page where customers can buy my cakes",
+        "expectedCodes":  [
+                              "SWE4304"
+                          ],
+        "program":  "SE"
+    },
+    {
+        "query":  "create a fun world with monsters people can fight",
+        "expectedCodes":  [
+                              "SWE4305"
+                          ],
+        "program":  "SE"
+    }
+]

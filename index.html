@@ -13,7 +13,7 @@
       }
     } catch (_) { }
   </script>
-  <title>zoey — AI Workspace</title>
+  <title>zoey AI Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300..500,0..1,0"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="./src/styles.css">
   <script type="importmap">
     {
       "imports": {
@@ -56,7 +56,7 @@
           <button id="sidebar-toggle" class="logo-toggle-btn" type="button" aria-label="Collapse sidebar"
             aria-expanded="true" title="Toggle sidebar">
             <span class="brand-avatar-circle">
-              <img src="./zoey-avatar.jpg" alt="zoey" class="brand-avatar-img">
+              <img src="./assets/images/zoey-avatar.jpg" alt="zoey" class="brand-avatar-img">
             </span>
             <span class="logo-toggle-icon" aria-hidden="true">
               <span id="sidebar-toggle-icon" class="material-symbols-outlined">menu_open</span>
@@ -105,11 +105,6 @@
             <button type="button" class="theme-opt" data-theme-value="light">Light</button>
             <button type="button" class="theme-opt" data-theme-value="dark">Dark</button>
           </div>
-          <div class="popover-divider"></div>
-          <button id="reset-demo-btn" type="button" class="popover-action">
-            <span class="material-symbols-outlined">restart_alt</span>
-            <span>Reset session history</span>
-          </button>
         </div>
       </div>
     </aside>
@@ -121,6 +116,13 @@
         <div class="header-left">
           <h1 id="header-title" class="header-title" hidden></h1>
         </div>
+        <div class="header-actions">
+          <button id="export-pdf-btn" class="share-btn" type="button" hidden
+            title="Download this conversation as a PDF containing the JSON">
+            <span class="material-symbols-outlined">picture_as_pdf</span>
+            <span>Export PDF</span>
+          </button>
+        </div>
       </header>
 
       <!-- Landing View -->
@@ -128,7 +130,7 @@
         <div class="landing-center">
           <div class="landing-headline-row">
             <div class="landing-hero-avatar">
-              <img src="./zoey-hero.jpg" alt="zoey" class="landing-hero-img">
+              <img src="./assets/images/zoey-hero.jpg" alt="zoey" class="landing-hero-img">
             </div>
             <h1 class="landing-headline">What can I help you with today?</h1>
           </div>
@@ -142,19 +144,19 @@
               data-prompt="I am in CS-AI and want to build chatbots with LLMs">
               <md-ripple></md-ripple>
               <span class="bento-title">AI Chatbots</span>
-              <span class="bento-sub">CS-AI • NLP &amp; LLMs</span>
+              <span class="bento-sub">CS-AI NLP &amp; LLMs</span>
             </button>
             <button class="pill-btn bento-card" type="button"
               data-prompt="I study cyber securty and want to learn ethical hacking">
               <md-ripple></md-ripple>
               <span class="bento-title">Cyber Security</span>
-              <span class="bento-sub">CS-SEC • Pentesting</span>
+              <span class="bento-sub">CS-SEC Pentesting</span>
             </button>
             <button class="pill-btn bento-card" type="button"
               data-prompt="Software engineering student interested in mobile apps">
               <md-ripple></md-ripple>
               <span class="bento-title">Mobile Apps</span>
-              <span class="bento-sub">SE • Cross-platform</span>
+              <span class="bento-sub">SE Cross-platform</span>
             </button>
             <button class="pill-btn bento-card" type="button" data-prompt="What electives are suitable for my course?">
               <md-ripple></md-ripple>
@@ -248,12 +250,15 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script defer src="./env.js"></script>
-  <script defer src="./data.js"></script>
-  <script defer src="./mlEngine.js"></script>
-  <script defer src="./genAiService.js"></script>
-  <script defer src="./m3Loading.js"></script>
-  <script defer src="./app.js"></script>
+  <script defer src="./src/env.js"></script>
+  <script defer src="./data/data.js"></script>
+  <script defer src="./src/mlEngine.js"></script>
+  <script defer src="./src/genAiService.js"></script>
+  <script defer src="./node_modules/jspdf/dist/jspdf.umd.min.js"></script>
+  <script defer src="./src/chatStore.js"></script>
+  <script defer src="./src/smallTalkCache.js"></script>
+  <script defer src="./src/m3Loading.js"></script>
+  <script defer src="./src/app.js"></script>
 </body>
 
 </html>

@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const DATA_ENDPOINT = "./data.json"; // Swap to "/api/electives" when connecting a live database
   const ElectiveMLEngine = window.ElectiveMLEngine;
   const ZoeyGenAI = window.ZoeyGenAI;
@@ -133,7 +133,7 @@
     return conceptStart.test(trimmed) && !courseIntent.test(trimmed);
   }
 
-  function detectProgram(userText) {
+  function detectProgramRaw(userText) {
     const prevBot = [...messages].reverse().find((m) => m.sender === "bot");
     const prevAskedProgram = Boolean(prevBot?.quickReplies?.length);
     if (!prevAskedProgram && isGeneralConceptQuery(userText)) {
@@ -175,7 +175,52 @@
     return best;
   }
 
+  // Lay keywords (e.g. "website", "apps") can belong to another program. Once a program is set,
+  // only switch when the student states it explicitly or sends the program code.
+  const SWITCH_INTENT = /\b(switch|change|i\s*am|i'm|im|my\s+(program|degree|major|course)|enrolled|studying|student|major|degree|track|stream)\b/i;
+
+  function detectProgram(userText) {
+    const result = detectProgramRaw(userText);
+    if (!result || !studentProgram || result.program.code === studentProgram) return result;
+    const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+    const isCodeOnly = norm(result.matchedPhrase) === norm(result.program.code);
+    return isCodeOnly || SWITCH_INTENT.test(userText) ? result : null;
+  }
+
+  // Follow-up question shown when nothing matches. Each label is sent back as the user's message
+  // and extractInterestQuery() swaps it for the preset query. Labels must be unique and contain no em dash.
+  const SHOW_ALL_LABEL = "Show me all my electives";
+  const FOLLOW_UP_OPTIONS = {
+    "CS-AI": [
+      { label: "Robots, drones and self-driving cars", query: "robot drone autonomous self driving robotics" },
+      { label: "Chatbots, voice assistants and translation", query: "chatbot voice assistant translation language nlp" },
+      { label: "Faces, photos and cameras", query: "face photo camera image recognition vision" },
+      { label: "Predicting things from examples", query: "predict prediction learn examples machine learning recommendation" },
+      { label: "Charts and finding patterns in numbers", query: "data charts statistics numbers patterns analytics" }
+    ],
+    "CS-SEC": [
+      { label: "Hacking legally to find weak spots", query: "ethical hacking penetration testing weakness vulnerability" },
+      { label: "Investigating cyber crimes", query: "forensics investigation evidence detective crime" },
+      { label: "Protecting wifi and company networks", query: "network firewall wifi protect defend attackers" },
+      { label: "Secret codes and private chats", query: "encryption secret codes privacy cryptography" },
+      { label: "Viruses and ransomware", query: "malware virus ransomware trojan" }
+    ],
+    SE: [
+      { label: "Putting apps online for many users", query: "deploy cloud server online devops scale" },
+      { label: "Making phone apps", query: "mobile phone app android ios" },
+      { label: "Planning big systems like banks", query: "architecture system design enterprise database api" },
+      { label: "Making websites", query: "website web frontend html css javascript" },
+      { label: "Making video games", query: "video game unity 3d characters levels" }
+    ]
+  };
+  const FOLLOW_UP_PRESETS = new Map(
+    Object.values(FOLLOW_UP_OPTIONS).flat().map((o) => [o.label.toLowerCase(), o.query])
+  );
+
   function extractInterestQuery(userText, detected) {
+    const preset = FOLLOW_UP_PRESETS.get(String(userText || "").trim().toLowerCase());
+    if (preset) return preset;
+
     const EXTRA_FILLER = new Set([
       "am", "im", "interested", "looking", "enjoy", "love", "into", "good", "best",
       "recommend", "suggest", "please", "any", "show", "list", "all", "tell",
@@ -183,22 +228,17 @@
     ]);
     let tokens = mlEngine.tokenize(userText).filter((t) => !EXTRA_FILLER.has(t));
 
+    // Only strip words that name the program itself. Stripping every program keyword would
+    // delete useful interest words such as "website", "hacking" or "robot".
     if (detected) {
       const progStop = new Set([
         ...rawWords(detected.program.code),
         ...rawWords(detected.matchedPhrase),
-        ...(detected.program.keywords || []).flatMap((k) => rawWords(k))
+        ...rawWords(detected.program.name)
       ]);
       tokens = tokens.filter((t) => !progStop.has(t));
     } else if (studentProgram) {
-      const activeProg = programsData.find((p) => p.code === studentProgram);
-      if (activeProg) {
-        const progStop = new Set([
-          ...rawWords(activeProg.code),
-          ...(activeProg.keywords || []).flatMap((k) => rawWords(k))
-        ]);
-        tokens = tokens.filter((t) => !progStop.has(t));
-      }
+      tokens = tokens.filter((t) => !rawWords(studentProgram).includes(t));
     }
 
     return tokens.join(" ");
@@ -365,7 +405,7 @@
 
   function updateViewportBadge() {
     if (viewportBadge) {
-      viewportBadge.textContent = `${window.innerWidth} × ${window.innerHeight}`;
+      viewportBadge.textContent = `${window.innerWidth} Ã— ${window.innerHeight}`;
     }
   }
 
@@ -381,66 +421,37 @@
   }
 
   function detectSmallTalk(userText) {
-    const cleaned = String(userText || "")
-      .toLowerCase()
-      .replace(/[^a-z\s]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+    return window.SmallTalkCache ? window.SmallTalkCache.matchIntent(userText) : null;
+  }
 
-    const greetings = new Set([
-      "hai", "hi", "hello", "hey", "yo", "hola", "salam", "assalamualaikum",
-      "good morning", "good afternoon", "good evening", "hi zoey", "hai zoey", "hello zoey"
-    ]);
-    const thanksSet = new Set([
-      "thanks", "thank you", "tq", "terima kasih", "thx", "ty"
-    ]);
-
-    if (greetings.has(cleaned)) return "greeting";
-    if (thanksSet.has(cleaned)) return "thanks";
-    return null;
+  function buildSmallTalkResponse(intent) {
+    const cached = window.SmallTalkCache.getReply(intent, { program: studentProgram });
+    return {
+      reply: cached.reply,
+      method: `Small-Talk Cache \u2022 ${intent}`,
+      courses: null,
+      quickReplies: cached.askProgram ? programsData.map((p) => `${p.code} \u2014 ${p.name}`) : null
+    };
   }
 
   function getBotResponse(userText, preDetected = undefined, preRanked = undefined) {
+    // Small talk (greeting, farewell, identity, thanks) never changes the saved program.
+    const smallTalk = detectSmallTalk(userText);
+    if (smallTalk) return buildSmallTalkResponse(smallTalk);
+
     const detected = preDetected !== undefined ? preDetected : detectProgram(userText);
     if (detected) {
       studentProgram = detected.program.code;
       saveStudentProgram(sessionId, studentProgram);
       updateProgramBadge();
     }
-
-    const smallTalk = detectSmallTalk(userText);
-    if (smallTalk === "thanks") {
-      return {
-        reply: `You're welcome! Let me know anytime you want to explore ${studentProgram ? `more ${studentProgram}` : "your degree"} electives.`,
-        method: "Small-Talk Intent • Offline",
-        courses: null,
-        quickReplies: null
-      };
-    }
-    if (smallTalk === "greeting" && !studentProgram) {
-      return {
-        reply: "Hi there! I'm Zoey, your Elective Course Advisor. Which degree program are you enrolled in so I can check eligible electives for you?",
-        method: "Small-Talk Intent • Program Guardrail",
-        courses: null,
-        quickReplies: programsData.map((p) => `${p.code} — ${p.name}`)
-      };
-    }
-    if (smallTalk === "greeting" && studentProgram) {
-      return {
-        reply: `Hi! Your active program is ${studentProgram}. Ask me what electives are suitable for your course, or share topics/tools you enjoy!`,
-        method: `Small-Talk Intent • ${studentProgram}`,
-        courses: null,
-        quickReplies: null
-      };
-    }
-
     // Program Guardrail: ask for degree program first
     if (!studentProgram) {
       return {
         reply: "Which degree program are you enrolled in? Select your program below so I can strictly filter electives you are eligible to take:",
         method: "Program Guardrail",
         courses: null,
-        quickReplies: programsData.map((p) => `${p.code} — ${p.name}`)
+        quickReplies: programsData.map((p) => `${p.code} â€” ${p.name}`)
       };
     }
 
@@ -454,7 +465,7 @@
     if (!interestQuery) {
       return {
         reply: `Here are the eligible electives for ${studentProgram} (${activeProg ? activeProg.name : studentProgram}). Which topics, tools, or career paths do you enjoy most?`,
-        method: `Rule Filter (${studentProgram}) • Eligible Catalog`,
+        method: `Rule Filter (${studentProgram}) â€¢ Eligible Catalog`,
         courses: eligible.map((c) => ({ ...c, matchPercent: null, matchedKeywords: [] })),
         quickReplies: null
       };
@@ -466,11 +477,12 @@
       : mlEngine.recommend(electivesData, studentProgram, interestQuery, 3);
 
     if (ranked.length === 0) {
+      const options = (FOLLOW_UP_OPTIONS[studentProgram] || []).map((o) => o.label);
       return {
-        reply: `No close keyword match found for "${interestQuery}" within ${studentProgram} (cross-program electives are restricted). Tip: Add a Gemini API key under Tools for semantic matching across data.json! Here are your eligible ${studentProgram} electives:`,
-        method: `Rule Filter (${studentProgram}) + TF-IDF Cosine ML`,
-        courses: eligible.map((c) => ({ ...c, matchPercent: null, matchedKeywords: [] })),
-        quickReplies: null
+        reply: `I couldn't quite place that one. Which of these sounds most like you? Pick one, or ask me in your own words.`,
+        method: `Follow-up Question (${studentProgram})`,
+        courses: null,
+        quickReplies: [...options, SHOW_ALL_LABEL]
       };
     }
 
@@ -483,6 +495,9 @@
   }
 
   async function resolveHybridBotResponse(userText, signal = null) {
+    // Small-talk cache: answer instantly, no Gemini call.
+    if (detectSmallTalk(userText)) return getBotResponse(userText);
+
     const detected = detectProgram(userText);
     if (detected) {
       studentProgram = detected.program.code;
@@ -520,11 +535,11 @@
 
           let method;
           if (genResult.intent === "general_knowledge") {
-            method = "Gemini AI Agent • General Knowledge";
+            method = "Gemini AI Agent â€¢ General Knowledge";
           } else if (genResult.intent === "greeting_or_chat") {
             method = "Gemini Conversational Agent";
           } else if (!studentProgram || genResult.intent === "ask_program") {
-            method = "Gemini Advisor • Program Guardrail";
+            method = "Gemini Advisor â€¢ Program Guardrail";
           } else {
             const hasTfIdfOverlap = (genResult.courses || []).some(
               (c) => typeof c.matchPercent === "number"
@@ -546,7 +561,7 @@
           return { aborted: true };
         }
         console.warn("Gemini Semantic RAG failed; falling back to local ML:", err);
-        showToast("Gemini API unavailable — used offline ML fallback");
+        showToast("Gemini API unavailable â€” used offline ML fallback");
       }
     }
 
@@ -714,16 +729,24 @@
     });
   }
 
-  function buildCourseCardsElement(courses) {
+  function buildCourseCardsElement(courses, animate = false) {
     const wrap = document.createElement("div");
     wrap.style.display = "flex";
     wrap.style.flexDirection = "column";
     wrap.style.gap = "10px";
     wrap.style.marginTop = "12px";
 
-    courses.forEach((c) => {
+    const supportsSiblingIndex =
+      typeof CSS !== "undefined" &&
+      typeof CSS.supports === "function" &&
+      CSS.supports("transition-delay: calc(sibling-index() * 0.1s)");
+
+    courses.forEach((c, index) => {
       const card = document.createElement("div");
-      card.className = "code-card";
+      card.className = animate ? "code-card course-card-fade" : "code-card";
+      if (animate && !supportsSiblingIndex) {
+        card.style.setProperty("--sibling-index", index + 1);
+      }
       card.style.marginTop = "0";
 
       const header = document.createElement("div");
@@ -732,22 +755,6 @@
       const left = document.createElement("span");
       left.innerHTML = `<strong>${escapeHtml(c.subjectCode)}</strong> &bull; ${escapeHtml(c.credits)} Credits`;
       header.appendChild(left);
-
-      if (typeof c.matchPercent === "number") {
-        const badge = document.createElement("span");
-        badge.className = "composer-chip";
-        badge.style.color = "var(--brand-primary)";
-        badge.style.borderColor = "var(--brand-fixed-dim)";
-        badge.textContent = `${c.matchPercent}% Match`;
-        header.appendChild(badge);
-      } else if (c.semanticMatch) {
-        const badge = document.createElement("span");
-        badge.className = "composer-chip";
-        badge.style.color = "var(--brand-primary)";
-        badge.style.borderColor = "var(--brand-fixed-dim)";
-        badge.textContent = "Semantic Match";
-        header.appendChild(badge);
-      }
 
       const body = document.createElement("div");
       body.style.padding = "12px 16px";
@@ -766,22 +773,6 @@
       desc.textContent = c.description;
 
       body.append(title, desc);
-
-      const tagsToShow = c.matchedKeywords?.length ? c.matchedKeywords : (c.tags || []).slice(0, 4);
-      if (tagsToShow.length > 0) {
-        const tagRow = document.createElement("div");
-        tagRow.style.display = "flex";
-        tagRow.style.flexWrap = "wrap";
-        tagRow.style.gap = "6px";
-        tagRow.style.marginTop = "4px";
-        tagsToShow.forEach((kw) => {
-          const chip = document.createElement("span");
-          chip.className = "composer-chip";
-          chip.textContent = c.matchedKeywords?.length ? `matched: ${kw}` : kw;
-          tagRow.appendChild(chip);
-        });
-        body.appendChild(tagRow);
-      }
 
       card.append(header, body);
       wrap.appendChild(card);
@@ -804,7 +795,7 @@
           const inline = line
             .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
             .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-          const listMatch = inline.match(/^\s*[-*•]\s+(.*)$/);
+          const listMatch = inline.match(/^\s*[-*â€¢]\s+(.*)$/);
           if (listMatch) {
             if (!inList) {
               html += "<ul>";
@@ -908,7 +899,7 @@
     body.appendChild(textEl);
 
     if (Array.isArray(msg.courses) && msg.courses.length > 0) {
-      body.appendChild(buildCourseCardsElement(msg.courses));
+      body.appendChild(buildCourseCardsElement(msg.courses, isLatest));
     }
 
     if (isLatest && Array.isArray(msg.quickReplies) && msg.quickReplies.length > 0) {
@@ -920,7 +911,7 @@
         qrBtn.className = "quick-reply-btn";
         qrBtn.textContent = label;
         qrBtn.addEventListener("click", () => {
-          const codeOnly = label.split("—")[0].trim();
+          const codeOnly = label.split("â€”")[0].trim();
           handleSubmitPrompt(codeOnly);
         });
         qrWrap.appendChild(qrBtn);
@@ -1050,7 +1041,7 @@
     }
 
     const hasGemini = Boolean(ZoeyGenAI && ZoeyGenAI.hasApiKey());
-    const totalWaitMs = detectSmallTalk(text) ? 5000 : hasGemini ? 10000 : THINKING_TOTAL_MS;
+    const totalWaitMs = detectSmallTalk(text) ? 800 : hasGemini ? 10000 : THINKING_TOTAL_MS;
 
     // Schedule cute status updates every 3 seconds within totalWaitMs
     THINKING_STAGES.slice(1).forEach((label, idx) => {
@@ -1150,7 +1141,7 @@
       card.type = "button";
       card.className = "dir-card";
       card.innerHTML = `
-      <div class="dir-card-title">${escapeHtml(prog.code)} — ${escapeHtml(prog.name)}</div>
+      <div class="dir-card-title">${escapeHtml(prog.code)} â€” ${escapeHtml(prog.name)}</div>
       <div class="dir-card-desc">Keywords: ${escapeHtml(prog.keywords.join(", "))}</div>
       <div class="dir-card-meta"><span>${count} eligible electives</span><span>Select</span></div>
     `;
@@ -1179,7 +1170,7 @@
       card.type = "button";
       card.className = "dir-card";
       card.innerHTML = `
-      <div class="dir-card-title">${escapeHtml(c.subjectCode)} — ${escapeHtml(c.title)}</div>
+      <div class="dir-card-title">${escapeHtml(c.subjectCode)} â€” ${escapeHtml(c.title)}</div>
       <div class="dir-card-desc">${escapeHtml(c.description)}</div>
       <div class="dir-card-meta"><span>${escapeHtml(c.allowedProgram)}</span><span>${c.matchPercent ? `${c.matchPercent}% Match` : `${c.credits} Credits`}</span></div>
     `;
@@ -1374,7 +1365,7 @@
       genaiStatusBadge.textContent = active ? "Connected" : "Offline ML";
     }
     if (geminiApiKeyInput && active && !geminiApiKeyInput.value) {
-      geminiApiKeyInput.placeholder = "Gemini API key saved (••••••••)";
+      geminiApiKeyInput.placeholder = "Gemini API key saved (â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢)";
     } else if (geminiApiKeyInput && !active) {
       geminiApiKeyInput.placeholder = "Paste Google AI Studio key...";
     }

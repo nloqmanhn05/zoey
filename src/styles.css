@@ -443,6 +443,57 @@ body {
   padding-right: 2px;
 }
 
+.recent-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.recent-row .recent-item {
+  flex: 1;
+  min-width: 0;
+  padding-right: 34px;
+}
+
+.recent-delete {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--text-variant);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+
+.recent-delete .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.recent-row:hover .recent-delete,
+.recent-delete:focus-visible {
+  opacity: 1;
+}
+
+.recent-delete:hover {
+  background-color: var(--bg-surface-low);
+  color: var(--text-primary);
+}
+
+@media (hover: none) {
+  .recent-delete {
+    opacity: 1;
+  }
+}
+
 .recent-item {
   display: flex;
   align-items: center;
@@ -1089,6 +1140,43 @@ body {
   overflow: hidden;
 }
 
+.code-card.course-card-fade {
+  --course-card-stagger: 70ms;
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc((var(--sibling-index, 1) - 1) * var(--course-card-stagger));
+}
+
+@supports (transition-delay: calc(sibling-index() * 0.1s)) {
+  .code-card.course-card-fade {
+    transition-delay: calc((sibling-index() - 1) * var(--course-card-stagger));
+  }
+}
+
+@starting-style {
+  .code-card.course-card-fade {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-card.course-card-fade {
+    translate: none;
+    transition-duration: 120ms;
+    transition-delay: 0s;
+  }
+
+  @starting-style {
+    .code-card.course-card-fade {
+      translate: none;
+    }
+  }
+}
+
 .code-card-header {
   display: flex;
   align-items: center;
@@ -1369,6 +1457,52 @@ md-loading {
   font-family: inherit;
   color: inherit;
   transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.dir-card-wrap {
+  position: relative;
+  display: flex;
+}
+
+.dir-card-wrap .dir-card {
+  flex: 1;
+  min-width: 0;
+}
+
+.dir-card-chat .dir-card-title {
+  padding-right: 64px;
+}
+
+.dir-card-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 2px;
+}
+
+.dir-card-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--text-variant);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.dir-card-action .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.dir-card-action:hover,
+.dir-card-action:focus-visible {
+  background-color: var(--bg-surface-low);
+  color: var(--text-primary);
 }
 
 .dir-card:hover {

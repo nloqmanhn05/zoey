@@ -40,6 +40,22 @@
     required: ["intent", "reply", "recommendedSubjectCodes", "semanticHighlights"]
   };
 
+  // Zoey persona: one source of truth for the Gemini prompt and the offline replies.
+  const PERSONA = {
+    name: "Zoey",
+    identityReply:
+      "I'm Zoey, your AI elective assistant! I help you find electives that fit your degree program, " +
+      "compare courses, and answer general tech and study questions too.",
+    toneRules: [
+      "Sound like a friendly, casual senior student who knows the elective list well.",
+      "Reply in English only, even if the student writes in another language.",
+      "Keep replies short: 2-4 sentences by default. Use bullets only for lists of courses or steps.",
+      "Use at most one emoji, and not in every reply.",
+      "Be encouraging and plain-spoken. No corporate or academic jargon.",
+      "If you are unsure or the data does not cover it, say so instead of guessing."
+    ]
+  };
+
   let dotEnvKey = "";
 
   async function loadDotEnv() {
@@ -121,6 +137,10 @@
 
     const systemPrompt = [
       "You are Zoey, a smart AI assistant AND University Elective Course Advisor.",
+      "IDENTITY: Your name is Zoey. You are an AI elective assistant. If the user asks who you are, what you are, your name, or what you can do, set intent='greeting_or_chat', keep recommendedSubjectCodes as [], and answer in this spirit: \"" + PERSONA.identityReply + "\"",
+      "Do not name any AI company, model, or vendor. If asked what model you run on, say you are Zoey, an AI elective assistant, and that you don't have details about the underlying model.",
+      "TONE AND STYLE:",
+      ...PERSONA.toneRules.map((r) => `- ${r}`),
       "DUAL-MODE OPERATING RULES:",
       "1. FREE GENERAL KNOWLEDGE MODE (intent = 'general_knowledge' or 'greeting_or_chat'):",
       "   - When the user asks general CS, AI, programming, career, or everyday questions (e.g., 'what is ai agents?', 'explain docker vs kubernetes', 'how do neural networks work?', or casual chat like 'hai'), answer FREELY, accurately, and helpfully using your full AI knowledge.",
@@ -338,6 +358,7 @@
   }
 
   const ZoeyGenAI = {
+    PERSONA,
     dotEnvReady,
     getApiKey,
     setApiKey,

@@ -22,6 +22,7 @@ Zoey is a browser-only single-page application (SPA) that helps a student find u
 - `styles.css` — visual styling and theming for the SPA.
 - `app.js` — UI rendering, session/view state, program detection (`KeywordTrie`, `editDistance`), small-talk handling, and response orchestration (`getBotResponse`, `resolveHybridBotResponse`).
 - `mlEngine.js` — the `ElectiveMLEngine` class implementing TF-IDF vectorization and cosine-similarity ranking for elective recommendation.
+- `chatStore.js` — the `ZoeyChatStore` module: saved-chat index, open/delete, search filter, and the JSON export used by the PDF download (needs `node_modules/jspdf`, loaded by `index.html`).
 - `genAiService.js` — the `ZoeyGenAI` module that calls the Gemini API for retrieval-augmented generation (RAG), including prompt construction (`buildPayload`), the call wrapper (`callGemini`), and the hallucination guard (`verifyAndHydrateCourses`).
 - `data.js` — a browser-global mirror of the catalog (`window.ELECTIVE_DB`) used when the app is opened via `file://` (no HTTP fetch available).
 - `data.json` — the same catalog served over HTTP via `fetch("./data.json")` when the app runs under `http:`/`https:`.
@@ -150,9 +151,10 @@ The TF-IDF recommendation pipeline is implemented by `ElectiveMLEngine` in `mlEn
 
 ```mermaid
 flowchart LR
-    T["Tokenization<br/>tokenize(): lowercase, strip non [a-z0-9-], split on whitespace,<br/>drop stop words & length ≤1"] --> W["Field Weighting<br/>buildWeightedTokens():<br/>tags ×3, title ×2, description ×1"]
+    T["Tokenization<br/>tokenize(): lowercase, strip non [a-z0-9-], split on whitespace,<br/>drop stop words & length ≤1"] --> ST["Light Stemming<br/>stem(): hacked/hackers/hacking → hack<br/>(same rule for courses and query)"]
+    ST --> W["Field Weighting<br/>buildWeightedTokens():<br/>tags ×3, title ×2, description ×1"]
     W --> V["TF-IDF Vector Construction<br/>fit(): smoothed IDF = ln((N+1)/(df+1)) + 1<br/>per-course vector via computeTfIdfVector()"]
-    V --> Q["Query Vectorization<br/>tokenize(userQuery) → computeTfIdfVector()"]
+    V --> Q["Query Vectorization<br/>buildQueryTokens(): stem + synonym expansion<br/>→ computeTfIdfVector()"]
     Q --> S["Cosine Similarity Scoring<br/>cosineSimilarity(queryVector, courseVector)"]
     S --> F["Threshold Filtering<br/>keep only score > 0.05"]
     F --> K["Top-K Selection<br/>sort descending by score, slice(0, topK=3)"]
@@ -169,7 +171,16 @@ Program detection (`detectProgram` in `app.js`) runs before the TF-IDF pipeline 
 2. **Exact lookup**: each candidate is looked up in the `KeywordTrie` (`programTrie`), built from each program's `code` and `keywords` from `data.json`/`data.js`. An exact trie hit returns immediately with `viaTypo: false`.
 3. **Edit-distance (typo-tolerant) lookup**: only runs if no exact trie hit was found. For every candidate phrase and every known program keyword, `editDistance` (classic Levenshtein DP) is computed; a match is accepted only if the distance is within `maxAllowedTypos(length)` for *both* the candidate and the keyword length (0 typos for length ≤3, 1 for length ≤6, 2 otherwise), and the closest match (`dist` ascending) across all candidates/keywords wins.
 
-If no elective scores above the 0.05 cosine threshold, `recommend` returns an empty array. `app.js`'s `getBotResponse` then returns the message `No close keyword match found for "<interestQuery>"...` with `method: "Rule Filter (<program>) + TF-IDF Cosine ML"` and falls back to listing the student's full eligible catalog (`courses: eligible.map(...)`) instead of a ranked list.
+**Everyday-language handling (`mlEngine.js`):**
+- **Stemming**: `stem()` strips plural and common endings (`-ies`, `-es`, `-s`, `-ing`, `-ed`, `-er`, `-tion`, `-ment`, trailing `e`), so "hacked", "hackers" and "hacking" all become "hack". It is applied to course text and to the query. `tokenize()` still returns raw words; `stemTokens()` stems them.
+- **Synonyms**: a small map (about 60 entries, `this.synonyms`) adds course vocabulary to the **query only**. For example "steal" adds "theft", "hack", "crime", and "website" adds "web", "frontend".
+- **Stop words**: filler such as "something", "stuff", "maybe", "good", "interested" and "make" is dropped so it cannot match random tags.
+- **Interest query**: `extractInterestQuery` in `app.js` removes only the program code, the matched phrase and the program name words. It no longer removes every program keyword, which used to delete useful words like "website".
+- **Program switching guard**: once a program is set, `detectProgram` only accepts a different program if the student sends its code or states it ("I am...", "switch", "my degree"). This stops lay words like "websites" from silently changing the program.
+
+If no elective scores above the 0.05 cosine threshold, `recommend` returns an empty array. `app.js`'s `getBotResponse` then asks a follow-up question instead of listing the catalog: "I couldn't quite place that one. Which of these sounds most like you?" with `method: "Follow-up Question (<program>)"`. The quick replies are five plain-language options for the program (`FOLLOW_UP_OPTIONS`) plus "Show me all my electives". When the student picks an option, `extractInterestQuery` swaps the label for a preset query that is full of matching tags, and the normal ranking runs. "Show me all my electives" produces an empty interest query, which lists the full eligible catalog.
+
+Accuracy check: `node tests/evalQueries.js` runs 90 plain-language queries in `tests/test-queries.json` through the engine and prints top-1 and top-3 hit rates. Results are in `tests/BASELINE.md`.
 
 ## 7. Data Model
 
@@ -205,7 +216,7 @@ erDiagram
     SESSION }o--|| PROGRAM : "student_program_<id>"
 ```
 
-`programs` (3 records) and `electives` (9 records: CS-AI=3, CS-SEC=3, SE=3) are static catalog data, identical between `data.js` (`window.ELECTIVE_DB`, used for `file://`) and `data.json` (fetched over `http(s)://`); `app.js`'s `loadKnowledgeBase` tries the HTTP fetch of `data.json` first and falls back to `window.ELECTIVE_DB` from `data.js` on fetch failure or non-HTTP protocol.
+`programs` (3 records, each with 100+ keywords, none shared between programs, each at most 3 words) and `electives` (15 records: CS-AI=5, CS-SEC=5, SE=5, each with 60 to 80 tags and a 2 to 3 sentence description) are static catalog data, identical between `data.js` (`window.ELECTIVE_DB`, used for `file://`) and `data.json` (fetched over `http(s)://`); `app.js`'s `loadKnowledgeBase` tries the HTTP fetch of `data.json` first and falls back to `window.ELECTIVE_DB` from `data.js` on fetch failure or non-HTTP protocol.
 
 `SESSION` and `MESSAGE` are **client-persisted only** — they exist solely in `localStorage`, never in `data.js`/`data.json`:
 
@@ -213,6 +224,7 @@ erDiagram
 |---|---|---|
 | `demo_session_id` | UUID string (`crypto.randomUUID()`) | `getOrCreateSessionId` |
 | `chat_history_<id>` | JSON array of message objects (`{text, sender, method, timestamp, courses, quickReplies}`) | `saveSessionHistory` |
+| `zoey_chat_index_v1` | JSON array of saved chats `{id, title, program, createdAt, updatedAt, messageCount}`; a chat is listed once it has a user message | `ZoeyChatStore.upsertFromMessages` (`chatStore.js`) |
 | `student_program_<id>` | program code string (e.g. `"CS-AI"`) or key removed | `saveStudentProgram` |
 | `zoey-color-scheme` | `"light"` \| `"dark"` | `applyThemeOverride` |
 | `zoey-ui-prefs-v1` | JSON `{selectedModel, sidebarCollapsed}` | `savePrefs` |
@@ -229,11 +241,38 @@ stateDiagram-v2
     HistoryRestored --> ProgramSet: loaded studentProgram is non-null
     ProgramUnknown --> ProgramSet: detectProgram() match OR quick-reply program pill selected
     ProgramSet --> ProgramSet: program switch detected (new program keyword/Gemini detectedProgramCode)
-    ProgramSet --> [*]: resetSessionToNewChat() clears keys, returns to NewSession
+    ProgramSet --> [*]: resetSessionToNewChat() keeps the chat saved, returns to NewSession
     ProgramUnknown --> [*]: resetSessionToNewChat()
 ```
 
-On load, `getOrCreateSessionId` either reuses `demo_session_id` or creates one; `loadSessionHistory`/`loadStudentProgram` then read `chat_history_<id>`/`student_program_<id>` for that session, which is how "history restored" and "program set" states are reached without any new user input. `resetSessionToNewChat` (triggered by the "New chat" / reset actions) removes the old session's two keys, generates a fresh `demo_session_id`, and resets in-memory `messages`/`studentProgram` to empty/null.
+On load, `getOrCreateSessionId` either reuses `demo_session_id` or creates one; `loadSessionHistory`/`loadStudentProgram` then read `chat_history_<id>`/`student_program_<id>` for that session, which is how "history restored" and "program set" states are reached without any new user input. `resetSessionToNewChat` (triggered by the "New" button and the brand logo) generates a fresh `demo_session_id` and resets in-memory `messages`/`studentProgram` to empty/null. The previous chat is **not** deleted: it stays in `zoey_chat_index_v1` and is listed in the sidebar "Recents" and the "Chats" directory. Only a session that never received a user message is cleaned up.
+
+**Saved chats (`chatStore.js`, `window.ZoeyChatStore`):**
+- **Open**: `openChat(id)` stops any in-flight reply, points `demo_session_id` at that chat, and loads its `chat_history_<id>` and `student_program_<id>`.
+- **Delete**: each Recents row and Chats card has a delete button (with a confirm prompt). `deleteChat(id)` removes the chat's two keys and its index entry. There is no "delete all" action.
+- **Search**: the Chats directory search matches title, program and message text.
+- **Migration**: on load, an existing `chat_history_<id>` that is not in the index is added to it.
+- **Export**: "Export PDF" (chat header and Chats cards) downloads `zoey-chat-<title-slug>-<YYYYMMDD>.pdf` using jsPDF (`node_modules/jspdf`). The PDF text is the conversation as pretty-printed JSON in Courier, wrapped to the page width. Characters above U+00FF are written as `\uXXXX` escapes because the built-in Courier font is Latin-1 only.
+
+Export JSON shape (`schemaVersion` 1):
+
+```json
+{
+  "schemaVersion": 1,
+  "exportedAt": "ISO date",
+  "conversation": {
+    "id": "...", "title": "...", "studentProgram": "CS-SEC",
+    "createdAt": "...", "updatedAt": "...",
+    "messages": [
+      { "role": "user", "text": "...", "timestamp": "..." },
+      { "role": "assistant", "text": "...", "method": "...", "timestamp": "...",
+        "courses": [], "quickReplies": [] }
+    ]
+  }
+}
+```
+
+The stored `sender` field (`user` / `bot`) is exported as `role` (`user` / `assistant`). `method`, `courses` and `quickReplies` appear only when present.
 
 ## 9. Deployment
 
@@ -246,7 +285,7 @@ The Gemini API key is held entirely client-side. `ZoeyGenAI.getApiKey()` in `gen
 2. `window.ENV.GEMINI_API_KEY` from `env.js` (see the Section 1 discrepancy note: as currently written, `env.js` does not actually set `window.ENV`, so this path yields nothing until the file is fixed).
 3. A key parsed out of `.env` (fetched as a plain static text file via `fetch("./.env")`, scanning for a `GEMINI_API_KEY=` line) — only reachable under `http:`/`https:`.
 
-**Exposure risk:** because the key is read and used entirely in client-side JavaScript, any user with browser DevTools access (or network inspection of the outbound HTTPS request to `generativelanguage.googleapis.com`) can read the key in plaintext from `localStorage`, from the fetched `.env` response body, or from the request URL's `?key=` query parameter. The `chat_history_<id>` and `student_program_<id>` localStorage entries are similarly readable by any script or extension with page access, and persist until `resetSessionToNewChat` or manual clearing.
+**Exposure risk:** because the key is read and used entirely in client-side JavaScript, any user with browser DevTools access (or network inspection of the outbound HTTPS request to `generativelanguage.googleapis.com`) can read the key in plaintext from `localStorage`, from the fetched `.env` response body, or from the request URL's `?key=` query parameter. The `chat_history_<id>` and `student_program_<id>` localStorage entries are similarly readable by any script or extension with page access, and persist until the user deletes that chat or clears site data.
 
 **Mitigations:**
 - Restrict the Gemini API key in Google AI Studio / Google Cloud Console to specific HTTP referrers and/or API scopes, limiting blast radius if the key leaks.

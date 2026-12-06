@@ -1,5 +1,6 @@
 {
   "dependencies": {
-    "@material/web": "^2.5.0"
+    "@material/web": "^2.5.0",
+    "jspdf": "^4.2.1"
   }
 }
