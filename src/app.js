@@ -388,6 +388,13 @@
   const sidebarToggle = document.getElementById("sidebar-toggle");
   const sidebarToggleIcon = document.getElementById("sidebar-toggle-icon");
   const mobileSidebarOpen = document.getElementById("mobile-sidebar-open");
+  const headerMenuBtn = document.getElementById("header-menu-btn");
+  const headerMenuIcon = document.getElementById("header-menu-icon");
+  const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+  const sidebarEl = document.getElementById("sidebar");
+  // Matches the 720px phone breakpoint in styles.css. Drawer state is not persisted.
+  const phoneMq = window.matchMedia("(max-width: 720px)");
+  let phoneSidebarOpen = false;
   const brandHome = document.getElementById("brand-home");
   const recentsList = document.getElementById("recents-list");
   const topHeader = document.getElementById("top-header");
@@ -779,7 +786,17 @@
   }
 
   function render() {
-    appShell.classList.toggle("is-sidebar-collapsed", Boolean(sidebarCollapsed));
+    // Phone (<=720px): the sidebar is an off-canvas drawer opened from the header menu button,
+    // so the desktop collapsed (rail) state does not apply there.
+    const phone = phoneMq.matches;
+    if (!phone) phoneSidebarOpen = false;
+    const drawerOpen = phone && phoneSidebarOpen;
+    appShell.classList.toggle("is-sidebar-collapsed", !phone && Boolean(sidebarCollapsed));
+    appShell.classList.toggle("is-sidebar-overlay", drawerOpen);
+    if (sidebarBackdrop) sidebarBackdrop.hidden = !drawerOpen;
+    headerMenuBtn?.setAttribute("aria-expanded", String(drawerOpen));
+    headerMenuBtn?.setAttribute("aria-label", drawerOpen ? "Close sidebar" : "Open sidebar");
+    if (headerMenuIcon) headerMenuIcon.textContent = drawerOpen ? "close" : "menu";
     sidebarToggle?.setAttribute("aria-expanded", String(!sidebarCollapsed));
     sidebarToggle?.setAttribute("aria-label", sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar");
     if (sidebarToggleIcon) {
@@ -1448,6 +1465,26 @@
     savePrefs();
     render();
   });
+
+  function setPhoneSidebarOpen(open) {
+    if (phoneSidebarOpen === open) return;
+    phoneSidebarOpen = open;
+    render();
+  }
+
+  headerMenuBtn?.addEventListener("click", () => setPhoneSidebarOpen(!phoneSidebarOpen));
+  sidebarBackdrop?.addEventListener("click", () => setPhoneSidebarOpen(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && phoneSidebarOpen) {
+      setPhoneSidebarOpen(false);
+      headerMenuBtn?.focus();
+    }
+  });
+  // Choosing a page or a chat in the drawer closes it.
+  sidebarEl?.addEventListener("click", (e) => {
+    if (phoneSidebarOpen && e.target.closest(".nav-item, .recent-item")) setPhoneSidebarOpen(false);
+  });
+  phoneMq.addEventListener("change", render);
 
   brandHome?.addEventListener("click", (e) => {
     e.preventDefault();
